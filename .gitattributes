@@ -1,0 +1,5 @@
+# Quebra de linha LF no repositório (igual ao servidor Linux)
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.jpg binary

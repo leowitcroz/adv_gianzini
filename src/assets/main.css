@@ -1,0 +1,230 @@
+/*
+ * Tokens do design system. Documentação completa em DESIGN_SYSTEM.md.
+ * Valores medidos no site de referência (gianezini.adv.br).
+ */
+:root {
+  /* Fontes: o site real renderiza tudo em Arial (ver DESIGN_SYSTEM.md) */
+  --font-base: Arial, Helvetica, sans-serif;
+  --font-heading: var(--font-base);
+  --font-body: var(--font-base);
+
+  /* Cores */
+  --navy: #051d41;
+  --white: #ffffff;
+  --black: #000000;
+  --text: #7c7c7c;
+  --text-muted: #9c9c9c;
+  --text-hero: #d8d8d8;
+  --nav-link: #000000;
+  --nav-link-hover: #757575;
+  --link-hover-blue: #003b93;
+  --gold: #af964a;
+  --tab-active: #4d5e91;
+  --line: #e6e6e6;
+  --whatsapp-green: #25d366;
+
+  /* Fundos */
+  --bg-gray-1: #f0f0f0;
+  --bg-gray-2: #efefef;
+  --bg-gray-3: #fafafa;
+  --hero-overlay: rgba(5, 29, 65, 0.73);
+  --card-overlay: #1f1f1fbd;
+  --modal-overlay: rgba(0, 0, 0, 0.8);
+  --grad-cta: radial-gradient(165.91% 647.63% at 45.92% -308.33%, #00bbfd 0%, #1e5468 100%);
+  --grad-final: linear-gradient(328deg, #051d41 63%, #000101 100%);
+
+  /* Tamanhos */
+  --fs-hero: 3.3rem;
+  --fs-hero-text: 19px;
+  --fs-section: 3.2rem;
+  --fs-body: 1rem;
+  --fs-nav: 16px;
+  --fs-btn-lg: 1.2rem;
+
+  /* Layout */
+  --container: 1340px;
+  --gap: 20px;
+  --section-py: 80px;
+
+  /* Raios */
+  --r-card: 15px;
+  --r-pill: 40px;
+  --r-input: 10px;
+
+  /* Sombras */
+  --shadow-card: 0 0 10px 0 rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --fs-hero: 3.2rem;
+    --section-py: 60px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --fs-hero: 1.8rem;
+    --fs-section: 1.9rem;
+    --fs-btn-lg: 1.1rem;
+    --section-py: 40px;
+    --hero-overlay: rgba(5, 29, 65, 0.85);
+  }
+}
+
+/* ---------- Reset básico ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Links do menu (#quemsomos etc.) param abaixo da barra branca fixa.
+   --sticky-h = altura da barra (SiteHeader.vue): 104px desktop, 93px mobile */
+:root {
+  --sticky-h: 104px;
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --sticky-h: 93px;
+  }
+}
+
+[id] {
+  scroll-margin-top: var(--sticky-h);
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--white);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 3px;
+}
+
+/* Botão CTA azul em pílula ("Fale com o advogado agora"). Usar junto com .shine */
+.btn-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 32px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--grad-cta);
+  color: var(--white);
+  font-size: var(--fs-btn-lg);
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: box-shadow 0.2s;
+}
+
+.btn-cta svg {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+.btn-cta:hover {
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+/* Brilho que atravessa os botões CTA (valores do site de referência).
+   O elemento precisa de position: relative e overflow: hidden. */
+.shine::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100%;
+  box-shadow: 0 0 30px 20px #ffffffaa;
+  transform: skewX(-30deg);
+  mix-blend-mode: plus-lighter;
+  opacity: 0;
+  pointer-events: none;
+  animation: brilho 3s linear infinite;
+}
+
+@keyframes brilho {
+  0% {
+    left: 0%;
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shine::before {
+    display: none;
+  }
+}
+
+/* Container: 1340px de conteúdo + 20px de respiro em cada lado */
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + 40px);
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+@media (max-width: 1024px) {
+  .container {
+    width: 90%;
+    padding-inline: 0;
+  }
+}
+
+/* ---------- Animações de entrada ao rolar (diretiva v-reveal) ----------
+   Mesmas animações do Elementor: 1.25s, ease. */
+.reveal {
+  visibility: hidden;
+}
+
+.reveal--fade-in-up {
+  visibility: visible;
+  animation: fade-in-up 1.25s ease both;
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    visibility: visible;
+  }
+
+  .reveal--fade-in-up {
+    animation: none;
+  }
+}
