@@ -54,35 +54,22 @@ function clean(value, max, { singleLine = false } = {}) {
   return text.slice(0, max)
 }
 
-const escapeHtml = (s) =>
-  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
-
+/*
+  Email só em texto simples, como uma mensagem escrita à mão: HTML com tabela e
+  cores faz o Gmail classificar como propaganda (aba Promoções).
+*/
 function buildEmail({ name, phone, email, message }) {
-  const rows = [
-    ['Nome', name],
-    ['Telefone', phone || '(não informado)'],
-    ['Email', email],
-    ['Mensagem', message || '(sem mensagem)'],
-  ]
-  const text =
-    rows.map(([k, v]) => `${k}: ${v}`).join('\n\n') +
-    '\n\n—\nEnviado pelo formulário de contato de gianezini.adv.br. Responda este email para falar com o cliente.'
-
-  const html = `<!doctype html><html><body style="font-family:Arial,sans-serif;color:#1d2433">
-<h2 style="color:#041e42;margin:0 0 16px">Novo contato pelo site</h2>
-<table cellpadding="10" cellspacing="0" style="border-collapse:collapse;max-width:640px;width:100%">
-${rows
-  .map(
-    ([k, v]) =>
-      `<tr><th align="left" valign="top" style="background:#f2f4f7;border:1px solid #dde2ea;width:110px">${k}</th>` +
-      `<td style="border:1px solid #dde2ea;white-space:pre-wrap">${escapeHtml(v)}</td></tr>`,
-  )
-  .join('\n')}
-</table>
-<p style="color:#6b7280;font-size:13px;margin-top:16px">Enviado pelo formulário de contato de gianezini.adv.br. Responda este email para falar com o cliente.</p>
-</body></html>`
-
-  return { text, html }
+  return [
+    `Nome: ${name}`,
+    `Telefone: ${phone || '(não informado)'}`,
+    `Email: ${email}`,
+    '',
+    'Mensagem:',
+    message || '(sem mensagem)',
+    '',
+    '—',
+    'Enviado pelo formulário de contato do site. Para responder ao cliente, é só responder este email.',
+  ].join('\n')
 }
 
 function send(res, status, body) {
@@ -141,7 +128,7 @@ const server = createServer(async (req, res) => {
 
   if (rateLimited(ip)) return send(res, 429, { ok: false, error: 'rate' })
 
-  const { text, html } = buildEmail(fields)
+  const text = buildEmail(fields)
 
   try {
     await ses.send(
@@ -151,10 +138,9 @@ const server = createServer(async (req, res) => {
         ReplyToAddresses: [fields.email],
         Content: {
           Simple: {
-            Subject: { Data: `Novo contato pelo site: ${fields.name}`, Charset: 'UTF-8' },
+            Subject: { Data: `Contato pelo site: ${fields.name}`, Charset: 'UTF-8' },
             Body: {
               Text: { Data: text, Charset: 'UTF-8' },
-              Html: { Data: html, Charset: 'UTF-8' },
             },
           },
         },
