@@ -15,4 +15,10 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  server: {
+    // Em dev, o formulário usa a API de produção (envia email de verdade)
+    proxy: {
+      '/api': { target: 'https://gianezini.adv.br', changeOrigin: true },
+    },
+  },
 })

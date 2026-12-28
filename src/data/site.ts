@@ -16,8 +16,8 @@ export const site = {
     facebook: 'https://www.facebook.com/people/Gianezini-Advogados/61580064712410/',
     instagram: 'https://www.instagram.com/mgianezini/',
   },
-  /** Formulário de contato: o FormSubmit repassa as mensagens para este email */
-  formEndpoint: 'https://formsubmit.co/ajax/gianezini.adv@gmail.com',
+  /** Formulário de contato: API do próprio site (server/contact.mjs), que envia pelo Amazon SES */
+  formEndpoint: '/api/contact',
   /** Mapa do Google (mesma busca do site original) */
   mapEmbed:
     'https://maps.google.com/maps?q=Marcelo%20Gianezini%20Advogados%20-%20Consultoria%20e%20Assessoria%20Jur%C3%ADdica%20bpc&t=m&z=9&output=embed&iwloc=near',

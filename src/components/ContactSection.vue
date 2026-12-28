@@ -11,10 +11,8 @@ type Status = 'idle' | 'sending' | 'sent' | 'error'
 const status = ref<Status>('idle')
 
 /*
-  O site não tem servidor próprio: o formulário é enviado pelo FormSubmit
-  (formsubmit.co), que repassa os dados por email para site.email.
-  Na PRIMEIRA mensagem, o FormSubmit manda um email de ativação para
-  gianezini.adv@gmail.com: é preciso clicar em "Activate Form" uma vez.
+  O formulário envia para a API do próprio site (/api/contact, pasta server/),
+  que manda o email pelo Amazon SES para a caixa configurada no servidor.
 */
 async function onSubmit() {
   if (status.value === 'sending') return
@@ -25,19 +23,16 @@ async function onSubmit() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
-        Nome: form.name.trim(),
-        Telefone: form.phone.trim() || '(não informado)',
-        email: form.email.trim(), // o FormSubmit usa este campo como "responder para"
-        Mensagem: form.message.trim() || '(sem mensagem)',
-        _subject: `Novo contato pelo site: ${form.name.trim()}`,
-        _template: 'table',
-        _captcha: 'false',
-        _honey: honeypot.value,
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim(),
+        message: form.message.trim(),
+        website: honeypot.value,
       }),
     })
-    const result = (await response.json().catch(() => ({}))) as { success?: string | boolean }
+    const result = (await response.json().catch(() => ({}))) as { ok?: boolean }
 
-    if (!response.ok || String(result.success) !== 'true') throw new Error('Envio recusado')
+    if (!response.ok || result.ok !== true) throw new Error('Envio recusado')
 
     status.value = 'sent'
     Object.assign(form, { name: '', phone: '', email: '', message: '' })
@@ -114,7 +109,7 @@ async function onSubmit() {
               v-model="honeypot"
               class="contact__honey"
               type="text"
-              name="_honey"
+              name="website"
               tabindex="-1"
               autocomplete="off"
               aria-hidden="true"

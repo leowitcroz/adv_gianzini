@@ -38,7 +38,16 @@ Quase todo texto fica em `src/data/`:
 
 ## Formulário de contato
 
-O formulário envia por email com o [FormSubmit](https://formsubmit.co) para o endereço em `site.formEndpoint`. Na primeira mensagem, o FormSubmit manda um email de ativação para essa caixa: é preciso clicar em **Activate Form** uma vez.
+O formulário faz `POST /api/contact`. Quem responde é a API em `server/contact.mjs` (Node, sem framework), que valida os dados e envia o email pelo **Amazon SES**. O "responder para" do email é o endereço do visitante.
+
+No servidor:
+
+- serviço `gianezini-contact` (systemd), em `127.0.0.1:3001`; o nginx repassa só `/api/contact` e limita a 6 envios por minuto por IP
+- configuração e chaves AWS em `/etc/gianezini/contact.env` (fora do repositório): `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `MAIL_FROM` (remetente verificado no SES) e `MAIL_TO` (quem recebe)
+- logs: `sudo journalctl -u gianezini-contact -f`
+- o `deploy-gianezini` também atualiza a API
+
+Em `npm run dev`, o Vite repassa `/api` para o site em produção, então o formulário envia email de verdade.
 
 ## Estrutura
 
