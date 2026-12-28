@@ -10,6 +10,7 @@
 */
 import { createServer } from 'node:http'
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2'
+import { buildEmail } from './email-template.mjs'
 
 const PORT = Number(process.env.PORT || 3001)
 const MAIL_FROM = process.env.MAIL_FROM
@@ -52,24 +53,6 @@ function clean(value, max, { singleLine = false } = {}) {
   // Remove caracteres de controle (menos quebra de linha e tab)
   text = text.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '')
   return text.slice(0, max)
-}
-
-/*
-  Email só em texto simples, como uma mensagem escrita à mão: HTML com tabela e
-  cores faz o Gmail classificar como propaganda (aba Promoções).
-*/
-function buildEmail({ name, phone, email, message }) {
-  return [
-    `Nome: ${name}`,
-    `Telefone: ${phone || '(não informado)'}`,
-    `Email: ${email}`,
-    '',
-    'Mensagem:',
-    message || '(sem mensagem)',
-    '',
-    '—',
-    'Enviado pelo formulário de contato do site. Para responder ao cliente, é só responder este email.',
-  ].join('\n')
 }
 
 function send(res, status, body) {
@@ -128,7 +111,7 @@ const server = createServer(async (req, res) => {
 
   if (rateLimited(ip)) return send(res, 429, { ok: false, error: 'rate' })
 
-  const text = buildEmail(fields)
+  const { subject, text, html } = buildEmail(fields)
 
   try {
     await ses.send(
@@ -138,9 +121,10 @@ const server = createServer(async (req, res) => {
         ReplyToAddresses: [fields.email],
         Content: {
           Simple: {
-            Subject: { Data: `Contato pelo site: ${fields.name}`, Charset: 'UTF-8' },
+            Subject: { Data: subject, Charset: 'UTF-8' },
             Body: {
               Text: { Data: text, Charset: 'UTF-8' },
+              Html: { Data: html, Charset: 'UTF-8' },
             },
           },
         },
