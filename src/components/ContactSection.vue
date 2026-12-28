@@ -10,6 +10,31 @@ const honeypot = ref('')
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 const status = ref<Status>('idle')
 
+/** Máscara de telefone: (41) 3333-4444 ou (41) 99999-8888 */
+function formatPhone(value: string) {
+  let d = value.replace(/\D/g, '')
+  // Número colado com o código do país: +55 41 99999-8888
+  if (d.length > 11 && d.startsWith('55')) d = d.slice(2)
+  d = d.slice(0, 11)
+  if (!d) return ''
+  if (d.length <= 2) return `(${d}`
+  const ddd = d.slice(0, 2)
+  const num = d.slice(2)
+  if (num.length <= 4) return `(${ddd}) ${num}`
+  const split = d.length === 11 ? 5 : 4
+  return `(${ddd}) ${num.slice(0, split)}-${num.slice(split)}`
+}
+
+function onPhoneInput(event: Event) {
+  const input = event.target as HTMLInputElement
+  form.phone = formatPhone(input.value)
+  // Garante a máscara na tela mesmo quando o valor formatado não mudou
+  input.value = form.phone
+}
+
+// Se o servidor não responder, o botão não pode ficar "Enviando…" para sempre
+const SEND_TIMEOUT_MS = 20000
+
 /*
   O formulário envia para a API do próprio site (/api/contact, pasta server/),
   que manda o email pelo Amazon SES para a caixa configurada no servidor.
@@ -18,9 +43,13 @@ async function onSubmit() {
   if (status.value === 'sending') return
   status.value = 'sending'
 
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS)
+
   try {
     const response = await fetch(site.formEndpoint, {
       method: 'POST',
+      signal: controller.signal,
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
         name: form.name.trim(),
@@ -38,6 +67,8 @@ async function onSubmit() {
     Object.assign(form, { name: '', phone: '', email: '', message: '' })
   } catch {
     status.value = 'error'
+  } finally {
+    clearTimeout(timer)
   }
 }
 </script>
@@ -72,12 +103,15 @@ async function onSubmit() {
               <label class="contact__field">
                 <span class="visually-hidden">Telefone</span>
                 <input
-                  v-model="form.phone"
+                  :value="form.phone"
                   type="tel"
                   name="phone"
                   placeholder="Telefone"
                   autocomplete="tel"
-                  inputmode="tel"
+                  inputmode="numeric"
+                  pattern="\(\d{2}\) \d{4,5}-\d{4}"
+                  title="Telefone com DDD, ex.: (41) 99999-8888"
+                  @input="onPhoneInput"
                 />
               </label>
             </div>
